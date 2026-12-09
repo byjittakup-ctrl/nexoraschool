@@ -1,0 +1,6 @@
+{
+  "name": "แผนที่ 3 มิติ โรงเรียนสาธิตเน็กโซรา",
+  "description": "เว็บแอปพลิเคชันแผนที่โรงเรียน 3 มิติแบบโต้ตอบได้ สไตล์ Low-Poly น่ารัก สีสันสดใส พร้อมระบบมุมมอง 360 องศา และโหมดกลางวัน-กลางคืน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
