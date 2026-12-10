@@ -187,10 +187,68 @@ export function createCampusFestive(
   );
 
   // =========================================================================
-  // 1. GRAND DIGITAL CHRISTMAS TREE ("ต้นคริสต์มาสดิจิทัล 2569") at (0, 0, -2.5)
+  // 1. DIGITAL CHRISTMAS 2569 & NEW YEAR 2570 PLAZA ("ลานคริสต์มาสแทนแปลงเกษตร")
+  //    Located in the spacious Right-Front Plaza centered at (58.0, 0, 21.5)
+  // =========================================================================
+  const festivePlazaPad = new THREE.Group();
+  festivePlazaPad.position.set(58.0, 0, 21.5);
+
+  const plazaBase = new THREE.Mesh(
+    trackGeo(new THREE.BoxGeometry(44.0, 0.14, 19.5)),
+    mats.paver
+  );
+  plazaBase.position.y = 0.07;
+  plazaBase.receiveShadow = true;
+  festivePlazaPad.add(plazaBase);
+
+  // Luminous Cyber Border Trim framing the Christmas Plaza
+  for (const bz of [-9.55, 9.55]) {
+    const trim = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(43.6, 0.12, 0.28)),
+      cyberCyanMat
+    );
+    trim.position.set(0, 0.14, bz);
+    festivePlazaPad.add(trim);
+  }
+  for (const bx of [-21.8, 21.8]) {
+    const trim = new THREE.Mesh(
+      trackGeo(new THREE.BoxGeometry(0.28, 0.12, 19.2)),
+      cyberGoldMat
+    );
+    trim.position.set(bx, 0.14, 0);
+    festivePlazaPad.add(trim);
+  }
+
+  // Twin Digital Cyber Pillars flanking the plaza forecourt
+  for (const [px, pz] of [
+    [-19.5, 7.6],
+    [19.5, 7.6],
+    [-19.5, -7.6],
+    [19.5, -7.6],
+  ]) {
+    const pShaft = new THREE.Mesh(
+      trackGeo(new THREE.CylinderGeometry(0.24, 0.3, 3.8, 8)),
+      archFrameMat
+    );
+    pShaft.position.set(px, 1.9, pz);
+    festivePlazaPad.add(pShaft);
+
+    const pCrystal = new THREE.Mesh(
+      trackGeo(new THREE.OctahedronGeometry(0.55, 0)),
+      px < 0 ? cyberCyanMat : cyberGoldMat
+    );
+    pCrystal.position.set(px, 4.2, pz);
+    festivePlazaPad.add(pCrystal);
+  }
+
+  tagInteractive(festivePlazaPad, 'festive_plaza');
+  group.add(festivePlazaPad);
+
+  // =========================================================================
+  // 2. GRAND DIGITAL CHRISTMAS TREE ("ต้นคริสต์มาสดิจิทัล 2569") at (47.5, 0.12, 21.5)
   // =========================================================================
   const treePlaza = new THREE.Group();
-  treePlaza.position.set(0, 0.12, -2.5);
+  treePlaza.position.set(47.5, 0.12, 21.5);
 
   // Tiered luminous cyber-podium
   const podiumBase = new THREE.Mesh(
@@ -334,10 +392,10 @@ export function createCampusFestive(
   group.add(treePlaza);
 
   // =========================================================================
-  // 2. DIGITAL NEW YEAR 2570 & CHRISTMAS 2569 BILLBOARD SCULPTURE (z = 21.5)
+  // 3. DIGITAL NEW YEAR 2570 & CHRISTMAS 2569 BILLBOARD STAGE at (68.5, 0.12, 21.5)
   // =========================================================================
   const frontFestiveStage = new THREE.Group();
-  frontFestiveStage.position.set(0, 0.12, 21.5);
+  frontFestiveStage.position.set(68.5, 0.12, 21.5);
 
   const stageBase = new THREE.Mesh(
     trackGeo(new THREE.BoxGeometry(13.0, 0.42, 3.2)),
@@ -392,7 +450,7 @@ export function createCampusFestive(
   ledScreen.castShadow = true;
   frontFestiveStage.add(ledScreen);
 
-  // Holographic glowing rings flanking the stage
+  // Holographic glowing ring flanking the stage
   const stageHalo = new THREE.Mesh(
     trackGeo(new THREE.TorusGeometry(2.1, 0.08, 6, 24)),
     cyberGoldMat
@@ -404,7 +462,7 @@ export function createCampusFestive(
   group.add(frontFestiveStage);
 
   // =========================================================================
-  // 3. FESTIVE DIGITAL LIGHT ARCHES OVER GATES & LAWN WALKWAYS
+  // 4. FESTIVE DIGITAL LIGHT ARCHES OVER PLAZA ENTRANCE & CENTRAL WALKWAYS
   // =========================================================================
   const gateBannerTex = trackTex(
     createFestiveBannerTexture(
@@ -426,9 +484,9 @@ export function createCampusFestive(
     })
   );
 
-  // Grand cyber-festive welcome arch framing the Central Lawn front walkway (z = 27.5)
+  // Grand cyber-festive welcome arch framing the Christmas 2569 Plaza entrance facing Front Loop Road (+Z)
   const lawnArch = new THREE.Group();
-  lawnArch.position.set(0, 0, 27.5);
+  lawnArch.position.set(58.0, 0, 31.2);
   for (const sx of [-6.2, 6.2]) {
     const post = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(0.45, 5.8, 0.45)),
@@ -450,12 +508,13 @@ export function createCampusFestive(
   );
   archSpan.position.set(0, 5.8, 0);
   lawnArch.add(archSpan);
+  tagInteractive(lawnArch, 'festive_plaza');
   group.add(lawnArch);
 
-  // Glowing Cyber-Festive Light Rib Arches spanning along the two side walkways
+  // Glowing Cyber-Festive Light Rib Arches along the Central Plaza Perimeter Walkways (x = ±24.4)
   const walkwayArchGeo = trackGeo(new THREE.TorusGeometry(2.3, 0.08, 6, 16, Math.PI));
-  for (const sideX of [-17.3, 17.3]) {
-    for (const wz of [-8, 2, 12, 22]) {
+  for (const sideX of [-24.4, 24.4]) {
+    for (const wz of [-14, -2, 10, 22]) {
       const wArch = new THREE.Mesh(
         walkwayArchGeo,
         wz % 12 === 0 ? cyberGoldMat : cyberCyanMat
@@ -475,15 +534,15 @@ export function createCampusFestive(
     }
   }
 
-  // Festive Wreaths & Digital Stars on Auditorium Portico and NX1-NX3 Entrances
+  // Festive Wreaths & Digital Stars on Auditorium Portico, NX1-NX3 Entrances & School Sign
   const wreathGeo = trackGeo(new THREE.TorusGeometry(0.85, 0.22, 6, 12));
   const wreathBowGeo = trackGeo(new THREE.BoxGeometry(0.48, 0.35, 0.26));
 
   const wreathSpots: [number, number, number, number][] = [
-    [0, 6.2, -30.5, 0], // Auditorium center
-    [-31.2, 4.1, 19.5, Math.PI / 2], // NX1 entrance
-    [-31.2, 4.1, 1.0, Math.PI / 2], // NX2 entrance
-    [-31.2, 4.1, -17.5, Math.PI / 2], // NX3 entrance
+    [0, 6.2, -35.8, 0], // Auditorium portico center
+    [-35.7, 4.1, 22.0, Math.PI / 2], // NX1 entrance
+    [-35.7, 4.1, 0.0, Math.PI / 2], // NX2 entrance
+    [-35.7, 4.1, -22.0, Math.PI / 2], // NX3 entrance
     [0, 4.7, 44.6, 0], // School sign top
   ];
   for (const [wx, wy, wz, rotY] of wreathSpots) {
@@ -499,33 +558,39 @@ export function createCampusFestive(
   }
 
   // =========================================================================
-  // 4. INSTANCED FESTIVE LED FAIRY LIGHTS ON ALL BUILDINGS & GATES
+  // 5. INSTANCED FESTIVE LED FAIRY LIGHTS ON ALL BUILDINGS, DOME & GATES
   // =========================================================================
   const bulbPositions: [number, number, number][] = [];
 
-  // NX1, NX2, NX3 eave fairy lights along their lawn-facing facades (x = -32.2, y = 8.7)
-  for (const bz of [19.5, 1.0, -17.5]) {
+  // NX1, NX2, NX3 eave fairy lights along their lawn-facing facades (x = -36.6, y = 8.7)
+  for (const bz of [22.0, 0.0, -22.0]) {
     for (let dz = -6.4; dz <= 6.4; dz += 1.6) {
-      bulbPositions.push([-32.2, 8.7, bz + dz]);
+      bulbPositions.push([-36.6, 8.7, bz + dz]);
     }
   }
-  // Auditorium front eave & gable fairy lights (z = -31.6, y = 9.4)
+  // Nexora Dome West & East eaves (x = ±20.4, y = 6.9, z: -19..+14)
+  for (const dx of [-20.4, 20.4]) {
+    for (let dz = -19.0; dz <= 14.0; dz += 3.0) {
+      bulbPositions.push([dx, 6.9, dz]);
+    }
+  }
+  // Auditorium front eave fairy lights (z = -36.4, y = 9.4)
   for (let ax = -12.0; ax <= 12.0; ax += 1.6) {
-    bulbPositions.push([ax, 9.4, -31.6]);
+    bulbPositions.push([ax, 9.4, -36.4]);
   }
-  // Canteen front & side silver roof eave lights (x = 40, z = -7.5)
-  for (let cx = -8.8; cx <= 8.8; cx += 1.6) {
-    bulbPositions.push([40 + cx, 5.25, -0.1]);
+  // Mega Canteen front (z = 6.55) & West side (x = 34.0) silver roof eave lights
+  for (let cx = 36.0; cx <= 80.0; cx += 2.2) {
+    bulbPositions.push([cx, 6.95, 6.55]);
   }
-  for (let cz = -7.0; cz <= 7.0; cz += 1.75) {
-    bulbPositions.push([30.2, 5.25, -7.5 + cz]);
+  for (let cz = -18.0; cz <= 5.0; cz += 2.3) {
+    bulbPositions.push([34.0, 6.95, cz]);
   }
-  // Garage front fascia fairy lights (x = 28.5, z = -33.6)
+  // Garage front fascia fairy lights (x = -89.0, z = -63.6)
   for (let gx = -8.0; gx <= 8.0; gx += 1.6) {
-    bulbPositions.push([28.5 + gx, 4.05, -33.6]);
+    bulbPositions.push([-89.0 + gx, 4.05, -63.6]);
   }
-  // Entrance Gate (-20, z=44.4), Exit Gate (+20, z=44.4), School Sign (0, z=44.6)
-  for (const gx of [-20, 20]) {
+  // Entrance Gate (-28, z=44.45), Exit Gate (+28, z=44.45), School Sign (0, z=44.65)
+  for (const gx of [-28, 28]) {
     for (let dx = -3.8; dx <= 3.8; dx += 1.25) {
       bulbPositions.push([gx + dx, 5.05, 44.45]);
     }
@@ -559,15 +624,15 @@ export function createCampusFestive(
   group.add(bulbInst);
 
   // =========================================================================
-  // 5. DIGITAL SNOWFALL PARTICLES ("หิมะดิจิทัล")
+  // 6. DIGITAL SNOWFALL PARTICLES ("หิมะดิจิทัล") across expanded 268x148 campus
   // =========================================================================
-  const snowCount = isSoftwareGl ? 240 : 540;
+  const snowCount = isSoftwareGl ? 280 : 620;
   const snowPositions = new Float32Array(snowCount * 3);
   const snowSpeeds = new Float32Array(snowCount);
   for (let i = 0; i < snowCount; i++) {
-    snowPositions[i * 3] = -85 + Math.random() * 195;
-    snowPositions[i * 3 + 1] = Math.random() * 48 + 1;
-    snowPositions[i * 3 + 2] = -100 + Math.random() * 155;
+    snowPositions[i * 3] = -140 + Math.random() * 280;
+    snowPositions[i * 3 + 1] = Math.random() * 52 + 1;
+    snowPositions[i * 3 + 2] = -110 + Math.random() * 165;
     snowSpeeds[i] = 2.4 + Math.random() * 2.6;
   }
   const snowGeo = trackGeo(new THREE.BufferGeometry());
@@ -586,16 +651,16 @@ export function createCampusFestive(
   group.add(snowPoints);
 
   // =========================================================================
-  // 6. GRAND NEW YEAR 2570 DIGITAL FIREWORKS ("พลุฉลองปีใหม่ 2570")
+  // 7. GRAND NEW YEAR 2570 DIGITAL FIREWORKS ("พลุฉลองปีใหม่ 2570")
   // =========================================================================
   const fwParticleCount = isSoftwareGl ? 60 : 110;
   const fireworkPalettes = [0xffd54f, 0x38bdf8, 0xf43f5e, 0x34d399, 0xc084fc];
   const launchAnchors: [number, number, number][] = [
-    [-22, 34, -42],
-    [0, 39, -46],
-    [24, 35, -42],
-    [-35, 32, -10],
-    [35, 32, -8],
+    [-40, 40, -55],
+    [0, 46, -60],
+    [45, 42, -55],
+    [58, 36, 20],
+    [-75, 36, -10],
   ];
 
   const rockets: FireworkRocket[] = launchAnchors.map(([ax, ay, az], rIdx) => {

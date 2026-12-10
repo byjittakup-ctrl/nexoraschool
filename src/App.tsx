@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  ArrowLeftRight,
   Compass,
   Eye,
   EyeOff,
@@ -52,6 +53,8 @@ export default function App() {
   const [showLabels, setShowLabels] = useState(true);
   const [festiveEnabled, setFestiveEnabled] = useState(true);
   const [fireworkTrigger, setFireworkTrigger] = useState(0);
+  const [entranceGateOpen, setEntranceGateOpen] = useState(false);
+  const [exitGateOpen, setExitGateOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(true);
 
   const handleSelectLocation = (id: LocationId) => {
@@ -114,6 +117,8 @@ export default function App() {
         showLabels={showLabels}
         festiveEnabled={festiveEnabled}
         fireworkTrigger={fireworkTrigger}
+        entranceGateOpen={entranceGateOpen}
+        exitGateOpen={exitGateOpen}
         onSelectLocation={handleSelectLocation}
       />
 
@@ -407,6 +412,50 @@ export default function App() {
             </button>
           )}
         </div>
+
+        {/* Modern Sliding Iron Gates (Entrance / Exit) */}
+        <div
+          className={`mt-3 space-y-2 border-t pt-3 ${
+            isNight ? 'border-slate-800' : 'border-slate-100'
+          }`}
+        >
+          <div className="flex items-center gap-1.5 text-xs font-semibold">
+            <ArrowLeftRight className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span>ประตูเหล็กโมเดิร์น (เข้า-ออก)</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setEntranceGateOpen((v) => !v)}
+              className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                entranceGateOpen
+                  ? isNight
+                    ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-300'
+                    : 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                  : isNight
+                    ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              {entranceGateOpen ? 'ทางเข้า: เปิด' : 'ทางเข้า: ปิด'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setExitGateOpen((v) => !v)}
+              className={`rounded-lg border px-2 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                exitGateOpen
+                  ? isNight
+                    ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-300'
+                    : 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                  : isNight
+                    ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-800'
+                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              {exitGateOpen ? 'ทางออก: เปิด' : 'ทางออก: ปิด'}
+            </button>
+          </div>
+        </div>
       </aside>
 
       {/* Bottom Compact Info Card & Navigation Hint */}
@@ -437,6 +486,38 @@ export default function App() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {selectedLocationId === 'entrance_gate' && (
+              <button
+                type="button"
+                onClick={() => setEntranceGateOpen((v) => !v)}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  entranceGateOpen
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : isNight
+                      ? 'bg-slate-700 text-slate-100 hover:bg-slate-600'
+                      : 'bg-slate-800 text-white hover:bg-slate-900'
+                }`}
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+                <span>{entranceGateOpen ? 'เลื่อนปิดประตู' : 'เลื่อนเปิดประตู'}</span>
+              </button>
+            )}
+            {selectedLocationId === 'exit_gate' && (
+              <button
+                type="button"
+                onClick={() => setExitGateOpen((v) => !v)}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  exitGateOpen
+                    ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                    : isNight
+                      ? 'bg-slate-700 text-slate-100 hover:bg-slate-600'
+                      : 'bg-slate-800 text-white hover:bg-slate-900'
+                }`}
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5" />
+                <span>{exitGateOpen ? 'เลื่อนปิดประตู' : 'เลื่อนเปิดประตู'}</span>
+              </button>
+            )}
             {selectedLocationId !== 'overview' && (
               <button
                 type="button"

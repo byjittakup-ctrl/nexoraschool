@@ -153,6 +153,46 @@ export function createBannerSignTexture(
   return finalizeColorTexture(canvas, maxAnisotropy);
 }
 
+export function createWayfindingTexture(
+  lines: string[],
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 320;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#0F295C';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#F5C443';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, canvas.width - 20, canvas.height - 20);
+
+  // Header bar
+  ctx.fillStyle = '#1E3A8A';
+  ctx.fillRect(16, 16, canvas.width - 32, 54);
+  ctx.fillStyle = '#FFE074';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '700 32px "Prompt", "Sarabun", sans-serif';
+  ctx.fillText('ป้ายบอกทาง · โรงเรียนสาธิตเน็กโซรา', canvas.width / 2, 44);
+
+  const count = Math.max(1, lines.length);
+  const startY = 108;
+  const stepY = count > 1 ? 150 / (count - 1) : 0;
+
+  lines.forEach((line, idx) => {
+    const y = count === 1 ? 185 : startY + idx * stepY;
+    ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#BAE6FD';
+    ctx.textAlign = 'left';
+    fitCenteredText(ctx, line, canvas.width - 72, 38, 22, 600);
+    ctx.fillText(line, 36, y);
+  });
+
+  return finalizeColorTexture(canvas, maxAnisotropy);
+}
+
 export function createGrassTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;

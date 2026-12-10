@@ -9,7 +9,10 @@ import {
   createCentralPlaza,
   createClassroomBuilding,
   createFrontAndPerimeter,
+  createHospitalBuilding,
+  createMegaParkingComplex,
   createNexoraGarage,
+  createRoadsideBenchesAndGardens,
 } from './buildings';
 import { createCampusEnvironment } from './environment';
 import { CampusFestive, createCampusFestive } from './festive';
@@ -29,6 +32,8 @@ interface CampusSceneProps {
   showLabels: boolean;
   festiveEnabled: boolean;
   fireworkTrigger: number;
+  entranceGateOpen: boolean;
+  exitGateOpen: boolean;
   onSelectLocation: (id: LocationId) => void;
 }
 
@@ -87,6 +92,8 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
   showLabels,
   festiveEnabled,
   fireworkTrigger,
+  entranceGateOpen,
+  exitGateOpen,
   onSelectLocation,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -103,6 +110,12 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
   const festiveEnabledRef = useRef(festiveEnabled);
   festiveEnabledRef.current = festiveEnabled;
 
+  const entranceGateOpenRef = useRef(entranceGateOpen);
+  entranceGateOpenRef.current = entranceGateOpen;
+
+  const exitGateOpenRef = useRef(exitGateOpen);
+  exitGateOpenRef.current = exitGateOpen;
+
   const festiveApiRef = useRef<CampusFestive | null>(null);
 
   const onSelectRef = useRef(onSelectLocation);
@@ -114,8 +127,8 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
     lookAt: THREE.Vector3;
   }>({
     active: false,
-    camPos: new THREE.Vector3(12, 92, 134),
-    lookAt: new THREE.Vector3(10, 2, -16),
+    camPos: new THREE.Vector3(0, 128, 175),
+    lookAt: new THREE.Vector3(0, 2, -24),
   });
 
   // Trigger smooth camera flight whenever selectedLocationId or flightTrigger updates
@@ -167,8 +180,8 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
 
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
-    const camera = new THREE.PerspectiveCamera(44, width / height, 0.5, 560);
-    camera.position.set(12, 92, 134);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.5, 720);
+    camera.position.set(0, 128, 175);
 
     // 3. Renderer
     const renderer = new THREE.WebGLRenderer({
@@ -207,13 +220,13 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
     scene.add(hemiLight);
 
     const sunLight = new THREE.DirectionalLight(0xfff7e6, 2.2);
-    sunLight.position.set(52, 82, 58);
+    sunLight.position.set(68, 105, 75);
     sunLight.castShadow = !isSoftwareGl;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 310;
-    const d = 128;
+    sunLight.shadow.camera.far = 380;
+    const d = 165;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
@@ -238,20 +251,20 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
     campusGroup.add(env.group);
 
     const frontAndPerimeter = createFrontAndPerimeter(mats);
-    campusGroup.add(frontAndPerimeter);
+    campusGroup.add(frontAndPerimeter.group);
 
     const centralPlaza = createCentralPlaza(mats);
-    centralPlaza.group.position.set(0, 0, 8);
+    centralPlaza.group.position.set(0, 0, 0);
     campusGroup.add(centralPlaza.group);
 
-    // Left Zone Classroom Buildings (NX1 Gold, NX2 Blue, NX3 Silver) facing +X toward Left Internal Road & Main Lawn
+    // Left Zone Classroom Buildings (NX1 Gold, NX2 Blue, NX3 Silver) facing +X toward Left Internal Road & Dome
     const nx1 = createClassroomBuilding({
       id: 'nx1',
       roofMat: mats.goldRoof,
       badgeMat: mats.nx1Badge,
       mats,
     });
-    nx1.position.set(-36.5, 0, 19.5);
+    nx1.position.set(-41.0, 0, 22.0);
     nx1.rotation.y = Math.PI / 2;
     campusGroup.add(nx1);
 
@@ -261,7 +274,7 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
       badgeMat: mats.nx2Badge,
       mats,
     });
-    nx2.position.set(-36.5, 0, 1.0);
+    nx2.position.set(-41.0, 0, 0.0);
     nx2.rotation.y = Math.PI / 2;
     campusGroup.add(nx2);
 
@@ -271,44 +284,59 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
       badgeMat: mats.nx3Badge,
       mats,
     });
-    nx3.position.set(-36.5, 0, -17.5);
+    nx3.position.set(-41.0, 0, -22.0);
     nx3.rotation.y = Math.PI / 2;
     campusGroup.add(nx3);
 
+    // Far-Left: ที่จอดรถเน็กโซราขนาดใหญ่ จอดรถได้ 1,000 คัน
+    const megaParking = createMegaParkingComplex(mats);
+    megaParking.position.set(-89.0, 0, -6.0);
+    campusGroup.add(megaParking);
+
     // Back-Center: หอประชุมเน็กโซราประกายทอง (clear behind Back Internal Road!)
     const auditorium = createAuditorium(mats);
-    auditorium.position.set(0, 0, -40.0);
+    auditorium.position.set(0, 0, -45.0);
     campusGroup.add(auditorium);
 
-    // Back-Right beside Auditorium: โรงจอดรถเน็กโซรา
+    // Left-Back beside Mega Parking: โรงจอดรถเน็กโซรา
     const garage = createNexoraGarage(mats);
-    garage.position.set(28.5, 0, -39.5);
+    garage.position.set(-89.0, 0, -69.5);
     campusGroup.add(garage);
 
-    // Right Zone: โรงอาหารเน็กโซรา & แปลงเกษตร
-    const canteen = createCanteen(mats);
-    canteen.position.set(40.0, 0, -7.5);
-    campusGroup.add(canteen);
+    // Left-Back beside Nexora Garage: อาคารพยาบาล 4 ชั้น ขนาดใหญ่
+    const hospital = createHospitalBuilding(mats);
+    hospital.position.set(-61.0, 0, -74.0);
+    campusGroup.add(hospital);
 
+    // Scenic Roadside Benches & Flower Gardens along campus roads
+    const roadsideGardens = createRoadsideBenchesAndGardens(mats);
+    campusGroup.add(roadsideGardens);
+
+    // Moved beside Nexora Garage: แปลงเกษตร
     const agriculture = createAgricultureZone(mats);
-    agriculture.position.set(41.0, 0, 16.5);
+    agriculture.position.set(52.0, 0, -44.5);
     campusGroup.add(agriculture);
+
+    // Right Zone: โรงอาหารเน็กโซราขนาดใหญ่ รองรับ 10,000 คน (Christmas Plaza sits south at (58, 0, 21.5))
+    const canteen = createCanteen(mats);
+    canteen.position.set(58.0, 0, -6.5);
+    campusGroup.add(canteen);
 
     // Expanded Sports Complex: Football Stadium (North/Back) + Basketball, Volleyball & Takraw Courts (East Wing)
     const footballField = createFootballStadium(mats);
-    footballField.position.set(0, 0, -70.0);
+    footballField.position.set(0, 0, -78.5);
     campusGroup.add(footballField);
 
     const basketballCourt = createBasketballCourt(mats);
-    basketballCourt.position.set(77.5, 0, -21.0);
+    basketballCourt.position.set(111.0, 0, -24.0);
     campusGroup.add(basketballCourt);
 
     const volleyballCourt = createVolleyballCourt(mats);
-    volleyballCourt.position.set(77.5, 0, 5.0);
+    volleyballCourt.position.set(111.0, 0, 2.0);
     campusGroup.add(volleyballCourt);
 
     const takrawCourt = createTakrawCourt(mats);
-    takrawCourt.position.set(77.5, 0, 26.5);
+    takrawCourt.position.set(111.0, 0, 25.0);
     campusGroup.add(takrawCourt);
 
     // Digital Christmas 2569 & New Year 2570 Decorations
@@ -319,14 +347,14 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
 
     // 7. OrbitControls (360-degree orbit, smooth zoom & pan)
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(10, 2, -16);
+    controls.target.set(0, 2, -24);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
     controls.enableRotate = true;
     controls.enableZoom = true;
     controls.enablePan = true;
     controls.minDistance = 14;
-    controls.maxDistance = 230;
+    controls.maxDistance = 320;
     controls.minPolarAngle = 0.14;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
     controls.update();
@@ -519,10 +547,15 @@ export const CampusScene: React.FC<CampusSceneProps> = ({
       moonLight.intensity = smoothNightFactor * 0.52;
       renderer.toneMappingExposure = 0.92 + dayFactor * 0.22;
 
-      // C. Update building interior window lights, street lamps, sign backlights & festive effects
+      // C. Update building interior window lights, street lamps, sign backlights, sliding gates & festive effects
       mats.setNightFactor(smoothNightFactor);
       env.update(elapsed, delta, smoothNightFactor);
       festive.update(elapsed, delta, smoothNightFactor);
+      frontAndPerimeter.updateGates(
+        delta,
+        entranceGateOpenRef.current,
+        exitGateOpenRef.current
+      );
 
       // D. Waving Thai Flag vertex animation
       for (let i = 0; i < flagPosAttr.count; i++) {

@@ -7,6 +7,7 @@ import {
   createRoadTexture,
   createSchoolSignTexture,
   createThaiFlagTexture,
+  createWayfindingTexture,
 } from './textures';
 
 export interface CampusMaterials {
@@ -62,6 +63,25 @@ export interface CampusMaterials {
   basketballBadge: THREE.MeshStandardMaterial;
   volleyballBadge: THREE.MeshStandardMaterial;
   takrawBadge: THREE.MeshStandardMaterial;
+  domeBadge: THREE.MeshStandardMaterial;
+  megaParkingBadge: THREE.MeshStandardMaterial;
+  upRampBadge: THREE.MeshStandardMaterial;
+  downRampBadge: THREE.MeshStandardMaterial;
+  hospitalBadge: THREE.MeshStandardMaterial;
+  storeBadge: THREE.MeshStandardMaterial;
+  restaurantBadge: THREE.MeshStandardMaterial;
+  cafeBadge: THREE.MeshStandardMaterial;
+  binsBadge: THREE.MeshStandardMaterial;
+  wayfindingSigns: THREE.MeshStandardMaterial[];
+
+  // Dome, Mega Canteen Interiors & 4-Color Waste Bins
+  domeSkylight: THREE.MeshPhysicalMaterial;
+  binBlue: THREE.MeshStandardMaterial;
+  binGreen: THREE.MeshStandardMaterial;
+  binYellow: THREE.MeshStandardMaterial;
+  binRed: THREE.MeshStandardMaterial;
+  cafeMint: THREE.MeshStandardMaterial;
+  storeCoral: THREE.MeshStandardMaterial;
 
   // Sports Complex & Bleachers
   runningTrack: THREE.MeshStandardMaterial;
@@ -149,6 +169,48 @@ export function createCampusMaterials(
   const takrawBadgeTex = trackTex(
     createBannerSignTexture('สนามตะกร้อ', '#14532D', '#FFE074', '#4ADE80', maxAnisotropy, 4.95)
   );
+  const domeBadgeTex = trackTex(
+    createBannerSignTexture('โดมเน็กโซรา', '#162654', '#FFE074', '#F5C443', maxAnisotropy, 6.2)
+  );
+  const megaParkingBadgeTex = trackTex(
+    createBannerSignTexture(
+      'ที่จอดรถเน็กโซรา (1,000 คัน)',
+      '#1E3A8A',
+      '#FFE074',
+      '#60A5FA',
+      maxAnisotropy,
+      6.4
+    )
+  );
+  const upRampBadgeTex = trackTex(
+    createBannerSignTexture('ทางขึ้น ชั้น 2 ↑', '#065F46', '#ECFDF5', '#34D399', maxAnisotropy, 4.4)
+  );
+  const downRampBadgeTex = trackTex(
+    createBannerSignTexture('ทางลง ↓', '#9A3412', '#FEF3C7', '#FB923C', maxAnisotropy, 4.4)
+  );
+  const hospitalBadgeTex = trackTex(
+    createBannerSignTexture('อาคารพยาบาลเน็กโซรา', '#991B1B', '#FFFFFF', '#FCA5A5', maxAnisotropy, 5.8)
+  );
+  const storeBadgeTex = trackTex(
+    createBannerSignTexture('ร้านค้าเน็กโซรา', '#7C2D12', '#FEF3C7', '#FB923C', maxAnisotropy, 4.8)
+  );
+  const restaurantBadgeTex = trackTex(
+    createBannerSignTexture('ร้านอาหารเน็กโซรา', '#1E3A8A', '#FFFFFF', '#FBBF24', maxAnisotropy, 5.2)
+  );
+  const cafeBadgeTex = trackTex(
+    createBannerSignTexture('คาเฟ่เน็กโซรา', '#115E59', '#CCFBF1', '#2DD4BF', maxAnisotropy, 4.8)
+  );
+  const binsBadgeTex = trackTex(
+    createBannerSignTexture('จุดทิ้งขยะ 4 สี', '#0F172A', '#FFFFFF', '#38BDF8', maxAnisotropy, 4.2)
+  );
+  const wayfindingTextures = [
+    ['← ที่จอดรถ 1,000 คัน · โรงจอดรถ', '↑ อาคาร NX1–NX3 · โดมเน็กโซรา'],
+    ['→ ลานคริสต์มาส 2569 · สนามกีฬา', '↑ โรงอาหาร 10,000 คน · แปลงเกษตร'],
+    ['← อาคาร NX1–NX3 · ที่จอดรถ', '↑ หอประชุม · สนามฟุตบอล'],
+    ['← หอประชุม · โดมเน็กโซรา', '→ แปลงเกษตร · โรงอาหาร'],
+    ['← ที่จอดรถ 1,000 คัน', '↑ โรงจอดรถ · อาคารพยาบาลเน็กโซรา'],
+    ['→ สนามบาส · วอลเลย์บอล · ตะกร้อ', '← แปลงเกษตร · หอประชุม'],
+  ].map((lines) => trackTex(createWayfindingTexture(lines, maxAnisotropy)));
   const contactShadowTex = trackTex(createContactShadowTexture());
 
   const materials: THREE.Material[] = [];
@@ -491,6 +553,47 @@ export function createCampusMaterials(
   const basketballBadge = makeBadgeMat(basketballBadgeTex);
   const volleyballBadge = makeBadgeMat(volleyballBadgeTex);
   const takrawBadge = makeBadgeMat(takrawBadgeTex);
+  const domeBadge = makeBadgeMat(domeBadgeTex);
+  const megaParkingBadge = makeBadgeMat(megaParkingBadgeTex);
+  const upRampBadge = makeBadgeMat(upRampBadgeTex);
+  const downRampBadge = makeBadgeMat(downRampBadgeTex);
+  const hospitalBadge = makeBadgeMat(hospitalBadgeTex);
+  const storeBadge = makeBadgeMat(storeBadgeTex);
+  const restaurantBadge = makeBadgeMat(restaurantBadgeTex);
+  const cafeBadge = makeBadgeMat(cafeBadgeTex);
+  const binsBadge = makeBadgeMat(binsBadgeTex);
+  const wayfindingSigns = wayfindingTextures.map((t) => makeBadgeMat(t));
+
+  const domeSkylight = trackMat(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe,
+      roughness: 0.18,
+      metalness: 0.08,
+      transparent: true,
+      opacity: isSoftwareGl ? 0.56 : 0.62,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+  );
+
+  const binBlue = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.45, metalness: 0.08 })
+  );
+  const binGreen = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45, metalness: 0.08 })
+  );
+  const binYellow = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42, metalness: 0.08 })
+  );
+  const binRed = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45, metalness: 0.08 })
+  );
+  const cafeMint = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.52, metalness: 0.06 })
+  );
+  const storeCoral = trackMat(
+    new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.52, metalness: 0.06 })
+  );
 
   const runningTrack = trackMat(
     new THREE.MeshStandardMaterial({
@@ -654,6 +757,18 @@ export function createCampusMaterials(
     basketballBadge.emissiveIntensity = 0.05 + n * 0.45;
     volleyballBadge.emissiveIntensity = 0.05 + n * 0.45;
     takrawBadge.emissiveIntensity = 0.05 + n * 0.45;
+    domeBadge.emissiveIntensity = 0.05 + n * 0.55;
+    megaParkingBadge.emissiveIntensity = 0.05 + n * 0.48;
+    upRampBadge.emissiveIntensity = 0.08 + n * 0.65;
+    downRampBadge.emissiveIntensity = 0.08 + n * 0.65;
+    hospitalBadge.emissiveIntensity = 0.06 + n * 0.55;
+    storeBadge.emissiveIntensity = 0.08 + n * 0.65;
+    restaurantBadge.emissiveIntensity = 0.08 + n * 0.65;
+    cafeBadge.emissiveIntensity = 0.08 + n * 0.65;
+    binsBadge.emissiveIntensity = 0.05 + n * 0.45;
+    for (const ws of wayfindingSigns) {
+      ws.emissiveIntensity = 0.05 + n * 0.48;
+    }
     farmSignFace.emissiveIntensity = 0.02 + n * 0.28;
     stadiumFloodBulb.emissiveIntensity = n * 3.0;
   };
@@ -707,6 +822,23 @@ export function createCampusMaterials(
     basketballBadge,
     volleyballBadge,
     takrawBadge,
+    domeBadge,
+    megaParkingBadge,
+    upRampBadge,
+    downRampBadge,
+    hospitalBadge,
+    storeBadge,
+    restaurantBadge,
+    cafeBadge,
+    binsBadge,
+    wayfindingSigns,
+    domeSkylight,
+    binBlue,
+    binGreen,
+    binYellow,
+    binRed,
+    cafeMint,
+    storeCoral,
     runningTrack,
     pitchStripeLight,
     pitchStripeDark,

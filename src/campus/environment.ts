@@ -85,81 +85,91 @@ export function createCampusEnvironment(
 
   // 1. Extended Ground Plane & Campus Courtyard Base (no floating void rectangle)
   const worldGround = new THREE.Mesh(
-    new THREE.PlaneGeometry(540, 540),
+    new THREE.PlaneGeometry(760, 660),
     mats.outerMeadow
   );
   worldGround.rotation.x = -Math.PI / 2;
-  worldGround.position.set(12, -0.05, -20);
+  worldGround.position.set(0, -0.05, -25);
   worldGround.receiveShadow = true;
   group.add(worldGround);
 
-  // Soft low-poly rolling hills on the distant horizon
-  const hillGeo = new THREE.ConeGeometry(34, 11, 7);
+  // Soft low-poly rolling hills on the distant horizon (clear outside 268x148 perimeter)
+  const hillGeo = new THREE.ConeGeometry(38, 12, 7);
   const hillPositions: [number, number, number][] = [
-    [-165, -165, 1.4],
-    [-85, -175, 1.2],
-    [15, -180, 1.5],
-    [120, -170, 1.3],
-    [-175, -10, 1.1],
-    [185, -35, 1.3],
+    [-220, -210, 1.5],
+    [-105, -225, 1.3],
+    [20, -230, 1.6],
+    [155, -215, 1.4],
+    [-235, -25, 1.25],
+    [240, -35, 1.35],
   ];
   for (const [hx, hz, hs] of hillPositions) {
     const hill = new THREE.Mesh(hillGeo, mats.outerMeadow);
-    hill.position.set(hx, 4.6, hz);
+    hill.position.set(hx, 4.8, hz);
     hill.scale.set(hs, 0.9, hs);
     group.add(hill);
   }
 
-  // Expanded Campus inner ground pad (180 x 138 spanning x: -78..102, z: -94..44)
+  // Expanded Campus inner ground pad (268 x 148 spanning x: -134..134, z: -104..44)
   const campusBase = new THREE.Mesh(
-    new THREE.BoxGeometry(180, 0.08, 138),
+    new THREE.BoxGeometry(268, 0.08, 148),
     mats.lawn
   );
-  campusBase.position.set(12, -0.01, -25);
+  campusBase.position.set(0, -0.01, -30);
   campusBase.receiveShadow = true;
   group.add(campusBase);
 
   // 2. Instanced Low-Poly Trees ("ต้นไม้รอบรั้ว") with per-instance scale & green tint
   const treeCoords: [number, number, number][] = [];
 
-  // Perimeter trees along back (-91), left (-74.5), right (+98.5) fences
-  for (let x = -74; x <= 98; x += 7.5) {
-    treeCoords.push([x, -91.0, 1.08]);
+  // Perimeter trees along back (-100.5), left (-130.5), right (+130.5) fences
+  for (let x = -128; x <= 128; x += 8.5) {
+    treeCoords.push([x, -100.5, 1.1]);
   }
-  for (let z = -86; z <= 38; z += 7.5) {
-    treeCoords.push([-74.5, z, 1.04]);
-    treeCoords.push([98.5, z, 1.04]);
+  for (let z = -94; z <= 38; z += 8.5) {
+    treeCoords.push([-130.5, z, 1.05]);
+    treeCoords.push([130.5, z, 1.05]);
   }
-  // Trees along front sidewalk & outer main road
-  for (let x = -74; x <= 98; x += 9.5) {
-    if (Math.abs(x) < 27) continue;
+  // Trees along front inside border (skipping Gates at ±28 & School Sign at 0) & outer main road
+  for (let x = -126; x <= 126; x += 9.5) {
+    if (Math.abs(x) < 35) continue;
     treeCoords.push([x, 41.2, 0.92]);
   }
-  for (let x = -92; x <= 116; x += 12.0) {
+  for (let x = -150; x <= 150; x += 12.5) {
     treeCoords.push([x, 63.8, 1.15]);
   }
-  // Cute accent trees inside campus courtyards, walkways, and around sports grounds
+
+  // Accent trees placed cleanly in open green pockets (zero overlap with roads, buildings, plazas, parking, or courts)
   const accentTrees: [number, number, number][] = [
-    [-18.8, 23.0, 0.72],
-    [-18.8, 8.0, 0.72],
-    [-18.8, -7.0, 0.72],
-    [18.8, 23.0, 0.72],
-    [18.8, 8.0, 0.72],
-    [18.8, -7.0, 0.72],
-    [-18.0, -39.5, 0.9],
-    [17.5, -39.5, 0.86],
-    [45.5, -39.5, 0.9],
-    [-42.0, -58.5, 0.96],
-    [-42.0, -82.0, 0.96],
-    [42.0, -58.5, 0.96],
-    [42.0, -82.0, 0.96],
-    [60.5, -31.0, 0.82],
-    [60.5, -6.5, 0.82],
-    [60.5, 16.0, 0.82],
-    [60.5, 38.0, 0.82],
-    [35.0, 39.2, 0.85],
-    [48.0, 39.2, 0.88],
-    [-46.0, 39.5, 0.82],
+    // Flanking Central Plaza outer lawn edges
+    [-25.8, 28.0, 0.72],
+    [-25.8, 10.0, 0.72],
+    [-25.8, -8.0, 0.72],
+    [25.8, 28.0, 0.72],
+    [25.8, 10.0, 0.72],
+    [25.8, -8.0, 0.72],
+    // Back zone flanking Auditorium, Garage, Moved Agriculture & Football Stadium
+    [-21.0, -45.0, 0.92],
+    [-21.0, -53.0, 0.9],
+    [-41.5, -45.0, 0.88],
+    [68.0, -44.5, 0.92],
+    [77.0, -44.5, 0.88],
+    [-40.5, -70.0, 0.98],
+    [-40.5, -88.0, 0.98],
+    [43.0, -70.0, 0.98],
+    [43.0, -88.0, 0.98],
+    // East edge around Christmas Plaza & Sports Wing
+    [32.5, 11.5, 0.8],
+    [32.5, 21.5, 0.8],
+    [83.5, 11.5, 0.8],
+    [83.5, 30.5, 0.8],
+    [94.5, -36.0, 0.86],
+    [94.5, -11.0, 0.84],
+    [94.5, 14.0, 0.84],
+    [126.5, -36.0, 0.88],
+    [126.5, -11.0, 0.86],
+    [126.5, 14.0, 0.86],
+    [126.5, 36.0, 0.86],
   ];
   treeCoords.push(...accentTrees);
 
@@ -214,22 +224,28 @@ export function createCampusEnvironment(
 
   group.add(trunkInst, crownLowerInst, crownUpperInst);
 
-  // 3. Cute Street Lamps ("ไฟถนน") along Main Road & Lawn Walkways beside Internal Road
+  // 3. Cute Street Lamps ("ไฟถนน") along Main Road & Central Campus Walkways
   const lampPositions: [number, number, number][] = [
     // Main road front sidewalk
-    [-46, 46.2, 0],
-    [-28, 46.2, 0],
-    [-10, 46.2, 0],
-    [10, 46.2, 0],
-    [28, 46.2, 0],
-    [46, 46.2, 0],
-    // Inner lawn walkways bordering the internal loop road
-    [-19.6, 20, -Math.PI / 2],
-    [-19.6, 5, -Math.PI / 2],
-    [-19.6, -10, -Math.PI / 2],
-    [19.6, 20, Math.PI / 2],
-    [19.6, 5, Math.PI / 2],
-    [19.6, -10, Math.PI / 2],
+    [-96, 46.2, 0],
+    [-68, 46.2, 0],
+    [-40, 46.2, 0],
+    [-14, 46.2, 0],
+    [14, 46.2, 0],
+    [40, 46.2, 0],
+    [68, 46.2, 0],
+    [96, 46.2, 0],
+    // Inner Central Plaza bordering the internal roads
+    [-25.6, 22, -Math.PI / 2],
+    [-25.6, 4, -Math.PI / 2],
+    [-25.6, -14, -Math.PI / 2],
+    [25.6, 22, Math.PI / 2],
+    [25.6, 4, Math.PI / 2],
+    [25.6, -14, Math.PI / 2],
+    // East Sports Avenue lamps
+    [85.6, 22, Math.PI / 2],
+    [85.6, 0, Math.PI / 2],
+    [85.6, -22, Math.PI / 2],
   ];
 
   const nightPointLights: THREE.PointLight[] = [];
@@ -263,77 +279,74 @@ export function createCampusEnvironment(
     group.add(lamp);
 
     // Add real PointLights on alternating key lamps so GPU budget stays crisp
-    if (idx % 2 === 0 && !isSoftwareGl) {
-      const pt = new THREE.PointLight(0xffcf70, 0, 18, 1.7);
+    if (idx % 3 === 0 && !isSoftwareGl) {
+      const pt = new THREE.PointLight(0xffcf70, 0, 20, 1.7);
       pt.position.set(lx, 4.0, lz);
       group.add(pt);
       nightPointLights.push(pt);
     }
   });
 
-  // Warm point light pools inside Auditorium, Garage, NX buildings & Canteen at night
+  // Warm point light pools inside Dome, Mega Canteen, Parking, Auditorium, Garage, Plazas & Sports Courts
   if (!isSoftwareGl) {
     const buildingLightCoords: [number, number, number][] = [
-      [0, 5.5, -34], // Auditorium lobby
-      [28.5, 4.0, -39.5], // Nexora Garage
-      [40, 4.2, -7.5], // Canteen interior
-      [-33, 4.5, 19.5], // NX1
-      [-33, 4.5, 1], // NX2
-      [-33, 4.5, -17.5], // NX3
+      [0, 10.0, -2.5], // Nexora Dome interior
+      [0, 6.0, -39.0], // Auditorium lobby
+      [-89.0, 4.0, -69.5], // Nexora Garage beside Mega Parking
+      [-61.0, 6.0, -68.0], // 4-Story Hospital beside Garage
+      [52.0, 4.0, -44.5], // Moved Agriculture greenhouses
+      [58.0, 6.0, -6.5], // Mega Canteen interior
+      [58.0, 6.0, 21.5], // Digital Christmas 2569 Plaza
+      [-89.0, 8.0, -10.0], // Mega Parking 1,000-car Complex
+      [-37.0, 4.5, 22.0], // NX1
+      [-37.0, 4.5, 0.0], // NX2
+      [-37.0, 4.5, -22.0], // NX3
       [0, 3.0, 46.0], // School Sign uplight
-      [0, 12.0, -70.0], // Football Stadium floodlight center pool
-      [77.5, 8.0, -21.0], // Basketball court light
-      [77.5, 8.0, 5.0], // Volleyball court light
-      [77.5, 8.0, 26.5], // Takraw court light
+      [0, 12.0, -78.5], // Football Stadium floodlight center pool
+      [111.0, 8.0, -24.0], // Basketball court light
+      [111.0, 8.0, 2.0], // Volleyball court light
+      [111.0, 8.0, 25.0], // Takraw court light
     ];
     for (const [bx, by, bz] of buildingLightCoords) {
-      const bPt = new THREE.PointLight(0xffcb6b, 0, 32, 1.5);
+      const bPt = new THREE.PointLight(0xffcb6b, 0, 36, 1.5);
       bPt.position.set(bx, by, bz);
       group.add(bPt);
       nightPointLights.push(bPt);
     }
   }
 
-  // 4. Parked Cars in Left Parking Lot + Moving Cars on Main Road
-  const parkedCarColors = [0xf8fafc, 0x3b82f6, 0xef4444, 0xfbbf24, 0x1e293b];
-  const parkedOffsets = [-22, -13, -4, 5, 14];
-  parkedOffsets.forEach((pz, i) => {
-    const pCar = buildLowPolyCar(parkedCarColors[i % parkedCarColors.length], mats);
-    pCar.position.set(-56.2, 0.08, pz);
-    group.add(pCar);
-  });
-
+  // 4. Moving Cars on Expanded Front Main Road (static parked fleet is inside createMegaParkingComplex)
   const movingCars: MovingCar[] = [
-    { group: buildLowPolyCar(0xffffff, mats), laneZ: 50.6, speed: 9.5, direction: 1 },
-    { group: buildLowPolyCar(0x2563eb, mats), laneZ: 50.6, speed: 8.5, direction: 1 },
-    { group: buildLowPolyCar(0xf43f5e, mats), laneZ: 56.4, speed: 10.2, direction: -1 },
-    { group: buildLowPolyCar(0x334155, mats), laneZ: 56.4, speed: 9.0, direction: -1 },
+    { group: buildLowPolyCar(0xffffff, mats), laneZ: 50.6, speed: 10.5, direction: 1 },
+    { group: buildLowPolyCar(0x2563eb, mats), laneZ: 50.6, speed: 9.2, direction: 1 },
+    { group: buildLowPolyCar(0xf43f5e, mats), laneZ: 56.4, speed: 11.0, direction: -1 },
+    { group: buildLowPolyCar(0x334155, mats), laneZ: 56.4, speed: 9.5, direction: -1 },
   ];
 
-  movingCars[0].group.position.set(-50, 0.12, movingCars[0].laneZ);
-  movingCars[1].group.position.set(30, 0.12, movingCars[1].laneZ);
-  movingCars[2].group.position.set(45, 0.12, movingCars[2].laneZ);
+  movingCars[0].group.position.set(-110, 0.12, movingCars[0].laneZ);
+  movingCars[1].group.position.set(45, 0.12, movingCars[1].laneZ);
+  movingCars[2].group.position.set(95, 0.12, movingCars[2].laneZ);
   movingCars[2].group.rotation.y = Math.PI;
-  movingCars[3].group.position.set(-25, 0.12, movingCars[3].laneZ);
+  movingCars[3].group.position.set(-45, 0.12, movingCars[3].laneZ);
   movingCars[3].group.rotation.y = Math.PI;
   movingCars.forEach((c) => group.add(c.group));
 
   // 5. Night Starfield Dome
-  const starCount = 260;
+  const starCount = 320;
   const starPos = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const theta = Math.random() * Math.PI * 2;
     const phi = Math.random() * Math.PI * 0.42;
-    const r = 165;
+    const r = 230;
     starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-    starPos[i * 3 + 1] = r * Math.cos(phi) + 12;
+    starPos[i * 3 + 1] = r * Math.cos(phi) + 14;
     starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
   const starMat = new THREE.PointsMaterial({
     color: 0xfef9c3,
-    size: 1.45,
+    size: 1.65,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -342,18 +355,18 @@ export function createCampusEnvironment(
   group.add(starField);
 
   const update = (elapsed: number, delta: number, nightFactor: number) => {
-    // Animate moving cars along main road
+    // Animate moving cars along wide main road
     for (const car of movingCars) {
       car.group.position.x += car.direction * car.speed * delta;
-      if (car.direction === 1 && car.group.position.x > 175) {
-        car.group.position.x = -155;
-      } else if (car.direction === -1 && car.group.position.x < -155) {
-        car.group.position.x = 175;
+      if (car.direction === 1 && car.group.position.x > 210) {
+        car.group.position.x = -210;
+      } else if (car.direction === -1 && car.group.position.x < -210) {
+        car.group.position.x = 210;
       }
     }
 
     // Update night point light intensities
-    const ptIntensity = nightFactor * 14.0;
+    const ptIntensity = nightFactor * 15.0;
     for (const pt of nightPointLights) {
       pt.intensity = ptIntensity;
     }
